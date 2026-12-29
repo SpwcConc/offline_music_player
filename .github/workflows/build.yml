@@ -1,4 +1,3 @@
-
 name: Build Offline Music Player APK
 
 on:
@@ -73,7 +72,7 @@ jobs:
               "android.permission.FOREGROUND_SERVICE",
               "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
               "android.permission.WAKE_LOCK",
-            ]
+          ]
 
           existing = {
               item.get(android + "name")
@@ -148,79 +147,128 @@ jobs:
 
       - name: Get Flutter dependencies
         run: flutter pub get
-        
-      - name: Fix on_audio_query namespace
+
+      - name: Fix Android plugin Gradle configuration
         run: |
           python3 - <<'PY'
           from pathlib import Path
           import re
 
-          files = list(
-              Path.home().glob(
-                  ".pub-cache/hosted/pub.dev/on_audio_query_android-*/android/build.gradle"
+          plugins = {
+              "on_audio_query_android": (
+                  ".pub-cache/hosted/pub.dev/"
+                  "on_audio_query_android-*/android/build.gradle"
+              ),
+              "audiotags": (
+                  ".pub-cache/hosted/pub.dev/"
+                  "audiotags-*/android/build.gradle"
+              ),
+          }
+
+          def set_block(content, name, body):
+              pattern = re.compile(
+                  r'(?m)^([ \t]*)'
+                  + re.escape(name)
+                  + r'\s*\{[^{}]*\}'
               )
-          )
 
-          if not files:
-              raise SystemExit("on_audio_query_android build.gradle not found")
+              match = pattern.search(content)
 
-          for file in files:
-              content = file.read_text()
+              if match:
+                  indent = match.group(1)
+                  replacement = (
+                      indent + name + " {\n"
+                      + "\n".join(
+                          indent + "    " + line
+                          for line in body.splitlines()
+                      )
+                      + "\n" + indent + "}"
+                  )
+                  return content[:match.start()] + replacement + content[match.end():]
 
-              if "namespace" not in content:
+              android_match = re.search(
+                  r'(?m)^([ \t]*)android\s*\{',
+                  content
+              )
+
+              if not android_match:
+                  raise SystemExit(
+                      "Android block not found for " + name
+                  )
+
+              indent = android_match.group(1) + "    "
+              block = (
+                  "\n" + indent + name + " {\n"
+                  + "\n".join(
+                      indent + "    " + line
+                      for line in body.splitlines()
+                  )
+                  + "\n" + indent + "}"
+              )
+
+              position = android_match.end()
+              return content[:position] + block + content[position:]
+
+          for plugin, pattern in plugins.items():
+              files = list(Path.home().glob(pattern))
+
+              if not files:
+                  raise SystemExit(
+                      "Gradle file not found for " + plugin
+                  )
+
+              for file in files:
+                  content = file.read_text()
+
                   content, count = re.subn(
-                      r'(?m)^(\s*android\s*\{)',
-                      r'\1\n    namespace "com.lucasjosino.on_audio_query"',
+                      r'(?m)^(\s*compileSdk(?:Version)?\s*(?:=\s*)?)\d+',
+                      r'\g<1>37',
                       content,
                       count=1
                   )
 
                   if count == 0:
-                      raise SystemExit("Android block not found")
+                      raise SystemExit(
+                          "Could not update compileSdk in " + str(file)
+                      )
+
+                  if plugin == "on_audio_query_android":
+                      if not re.search(
+                          r'(?m)^\s*namespace\s',
+                          content
+                      ):
+                          content, count = re.subn(
+                              r'(?m)^(\s*android\s*\{)',
+                              r"\1\n    namespace 'com.lucasjosino.on_audio_query'",
+                              content,
+                              count=1
+                          )
+
+                          if count == 0:
+                              raise SystemExit(
+                                  "Could not add namespace"
+                              )
+
+                  content = set_block(
+                      content,
+                      "compileOptions",
+                      """sourceCompatibility JavaVersion.VERSION_17
+          targetCompatibility JavaVersion.VERSION_17"""
+                  )
+
+                  content = set_block(
+                      content,
+                      "kotlinOptions",
+                      """jvmTarget = '17'"""
+                  )
 
                   file.write_text(content)
+                  print("Configured:", file)
 
-              print("Fixed:", file)
+          print("Android plugin configuration completed.")
           PY
-          
-      - name: Fix Java and Kotlin compatibility
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          import re
 
-          files = list(
-              Path.home().glob(
-                  ".pub-cache/hosted/pub.dev/on_audio_query_android-*/android/build.gradle"
-              )
-          )
-
-          if not files:
-              raise SystemExit("Plugin build.gradle not found")
-
-          for file in files:
-              content = file.read_text()
-
-              # Set Java compilation target to 17.
-              block = """
-              compileOptions {
-                  sourceCompatibility JavaVersion.VERSION_17
-                  targetCompatibility JavaVersion.VERSION_17
-              }
-              """
-
-              content = re.sub(
-                  r'(?m)^(\s*android\s*\{)',
-                  lambda m: m.group(1) + "\n" + block,
-                  content,
-                  count=1
-              )
-
-              file.write_text(content)
-              print("Java 17 configured:", file)
-          PY
-          
-      - name: Update Android compile SDK
+      - name: Update app compile SDK
         run: |
           python3 - <<'PY'
           from pathlib import Path
@@ -244,7 +292,7 @@ jobs:
               raise SystemExit("compileSdk setting not found")
 
           file.write_text(content)
-          print("compileSdk updated to 37")
+          print("App compileSdk updated to 37")
           PY
 
       - name: Check Dart code
