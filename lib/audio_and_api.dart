@@ -100,12 +100,12 @@ class MusicScanner {
       }
     }
 
-    final List<AudioModel> audioFiles =
+    final List<SongModel> audioFiles =
         await _audioQuery.querySongs();
 
     final List<LocalSong> songs = [];
 
-    for (final AudioModel audio in audioFiles) {
+    for (final SongModel audio in audioFiles) {
       if (audio.data.isEmpty) continue;
 
       if (!File(audio.data).existsSync()) continue;
