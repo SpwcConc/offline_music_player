@@ -1,4 +1,3 @@
-
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -35,7 +34,7 @@ class LocalSong {
     required this.duration,
   });
 
-  factory LocalSong.fromAudioModel(AudioModel audio) {
+  factory LocalSong.fromAudioModel(SongModel audio) {
     return LocalSong(
       id: audio.id,
       path: audio.data,
