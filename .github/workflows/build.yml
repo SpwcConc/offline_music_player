@@ -182,6 +182,43 @@ jobs:
 
               print("Fixed:", file)
           PY
+          
+      - name: Fix Java and Kotlin compatibility
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          files = list(
+              Path.home().glob(
+                  ".pub-cache/hosted/pub.dev/on_audio_query_android-*/android/build.gradle"
+              )
+          )
+
+          if not files:
+              raise SystemExit("Plugin build.gradle not found")
+
+          for file in files:
+              content = file.read_text()
+
+              # Set Java compilation target to 17.
+              block = """
+              compileOptions {
+                  sourceCompatibility JavaVersion.VERSION_17
+                  targetCompatibility JavaVersion.VERSION_17
+              }
+              """
+
+              content = re.sub(
+                  r'(?m)^(\s*android\s*\{)',
+                  lambda m: m.group(1) + "\n" + block,
+                  content,
+                  count=1
+              )
+
+              file.write_text(content)
+              print("Java 17 configured:", file)
+          PY
 
       - name: Check Dart code
         run: flutter analyze --no-pub
