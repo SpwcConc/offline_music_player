@@ -1,8 +1,6 @@
-
 name: offline_music_player
 description: Offline music player for Android.
 publish_to: 'none'
-
 version: 1.0.0+1
 
 environment:
@@ -11,35 +9,21 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-      image_picker: ^1.2.4
-
   cupertino_icons: ^1.0.8
-
-  # Audio playback
   just_audio: ^0.10.6
   audio_service: ^0.18.19
   audio_session: ^0.2.4
-
-  # Local music and permissions
   on_audio_query: ^2.9.0
   permission_handler: ^13.1.1
-
-  # Metadata editing
   audiotags: ^1.4.5
-
-  # Local database
   hive_flutter: ^1.1.0
-
-  # Internet and artist information
   http: ^1.7.0
-
-  # File paths
   path_provider: ^2.1.7
+  image_picker: ^1.2.4
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
-
   flutter_lints: ^6.0.0
 
 flutter:
