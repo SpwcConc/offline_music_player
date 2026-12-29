@@ -1,43 +1,39 @@
 
 name: offline_music_player
-description: Offline music player for Android with metadata editor and artist profiles.
+description: Offline music player for Android.
 publish_to: 'none'
+
 version: 1.0.0+1
 
 environment:
-  sdk: '>=3.6.0 <4.0.0'
+  sdk: '>=3.13.0 <4.0.0'
 
 dependencies:
   flutter:
     sdk: flutter
 
-  # Сканирование локальной музыки
-  on_audio_query: ^2.9.0
-  permission_handler: ^13.0.2
+  cupertino_icons: ^1.0.8
 
-  # Аудиоплеер и фоновое воспроизведение
+  # Audio playback
   just_audio: ^0.10.6
   audio_service: ^0.18.19
+  audio_session: ^0.2.4
 
-  # Чтение и запись тегов аудиофайлов
+  # Local music and permissions
+  on_audio_query: ^2.9.0
+  permission_handler: ^13.1.1
+
+  # Metadata editing
   audiotags: ^1.4.5
 
-  # Локальная база данных
-  hive: ^2.2.3
+  # Local database
   hive_flutter: ^1.1.0
 
-  # Интернет и профили исполнителей
+  # Internet and artist information
   http: ^1.7.0
 
-  # Выбор обложек
-  image_picker: ^1.2.1
-
-  # Работа с файлами
-  path_provider: ^2.1.5
-  path: ^1.9.1
-
-  # Управление аудиосессией
-  audio_session: ^0.2.2
+  # File paths
+  path_provider: ^2.1.7
 
 dev_dependencies:
   flutter_test:
