@@ -508,7 +508,7 @@ class AudioMetadataEditor {
         pictures = [
           Picture(
             bytes: bytes,
-            mimeType: mimeType,
+            mimeType: null,
             pictureType: PictureType.other,
           ),
         ];
