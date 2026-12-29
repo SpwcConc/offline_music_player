@@ -148,6 +148,40 @@ jobs:
 
       - name: Get Flutter dependencies
         run: flutter pub get
+        
+      - name: Fix on_audio_query namespace
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          files = list(
+              Path.home().glob(
+                  ".pub-cache/hosted/pub.dev/on_audio_query_android-*/android/build.gradle"
+              )
+          )
+
+          if not files:
+              raise SystemExit("on_audio_query_android build.gradle not found")
+
+          for file in files:
+              content = file.read_text()
+
+              if "namespace" not in content:
+                  content, count = re.subn(
+                      r'(?m)^(\s*android\s*\{)',
+                      r'\1\n    namespace "com.lucasjosino.on_audio_query"',
+                      content,
+                      count=1
+                  )
+
+                  if count == 0:
+                      raise SystemExit("Android block not found")
+
+                  file.write_text(content)
+
+              print("Fixed:", file)
+          PY
 
       - name: Check Dart code
         run: flutter analyze --no-pub
