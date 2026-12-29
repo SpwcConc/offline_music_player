@@ -219,6 +219,33 @@ jobs:
               file.write_text(content)
               print("Java 17 configured:", file)
           PY
+          
+      - name: Update Android compile SDK
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          file = Path("android/app/build.gradle.kts")
+
+          if not file.exists():
+              raise SystemExit("App Gradle file not found")
+
+          content = file.read_text()
+
+          content, count = re.subn(
+              r'compileSdk\s*=\s*(?:flutter\.compileSdkVersion|\d+)',
+              'compileSdk = 37',
+              content,
+              count=1
+          )
+
+          if count == 0:
+              raise SystemExit("compileSdk setting not found")
+
+          file.write_text(content)
+          print("compileSdk updated to 37")
+          PY
 
       - name: Check Dart code
         run: flutter analyze --no-pub
